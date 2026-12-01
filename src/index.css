@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    scroll-snap-type: y proximity;
+  }
+
+  body {
+    overflow-x: clip;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1, h2, h3, .text-balance {
+    text-wrap: balance;
+  }
+}
+
+.scene-section {
+  min-height: 100svh;
+  scroll-snap-align: start;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle gold foil shimmer on display headings */
+@keyframes foilShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gold-foil-text {
+  background-image: linear-gradient(
+    115deg,
+    #9f6e24 0%,
+    #e2be6d 28%,
+    #fff1c2 48%,
+    #c6933d 72%,
+    #8f611b 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilShimmer 7s ease-in-out infinite;
+}
+
+@keyframes gentleDiyaGlow {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.diya-glow {
+  animation: gentleDiyaGlow 3.2s ease-in-out infinite;
+}
+
+/* Custom subtle scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(120, 100, 90, 0.25);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 100, 90, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+  .gold-foil-text,
+  .diya-glow {
+    animation: none;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Tushar & Monalisa — Wedding Invitation",
+  "description": "Digital wedding invitation for Tushar Kudal & Monalisa Suntwal in Ujjain, featuring interactive date reveal, event scenes, venue directions, photo gallery, Kwikpic photo sharing, and RSVP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
