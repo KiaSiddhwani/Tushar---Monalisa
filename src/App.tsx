@@ -5,7 +5,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { Lock, Pencil } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { Cover } from './components/Cover';
 import { EditPanel } from './components/EditPanel';
 import { Events } from './components/Events';
@@ -184,16 +184,6 @@ export default function App() {
     setIsOpened(true);
     setIsEditOpen(false);
     setShowScratchCard(true);
-  };
-
-  const handleEditButtonClick = () => {
-    if (data.settings.editPin.trim()) {
-      setPinInput('');
-      setPinError(false);
-      setPinPromptOpen(true);
-    } else {
-      setIsEditOpen(true);
-    }
   };
 
   const handlePinSubmit = (e: React.FormEvent) => {
@@ -388,22 +378,6 @@ export default function App() {
         visible={isOpened}
         controllerRef={musicControllerRef}
       />
-
-      {!data.settings.previewMode && (
-        <button
-          type="button"
-          onClick={handleEditButtonClick}
-          aria-label="Edit invitation"
-          className="fixed bottom-4 right-4 z-40 h-12 px-4 rounded-full shadow-lg inline-flex items-center gap-2 text-xs font-medium transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
-          style={{
-            backgroundColor: palette.primary,
-            color: palette.primaryText,
-          }}
-        >
-          <Pencil className="w-4 h-4" />
-          <span>Edit</span>
-        </button>
-      )}
 
       <AnimatePresence>
         {pinPromptOpen && (
