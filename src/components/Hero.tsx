@@ -1,12 +1,16 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import React, { useEffect, useState } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 import { ThemePalette, FontPair } from '../data/themes';
 import { InvitationData } from '../types/invitation';
 import { formatReadableDate, getOrderedCouple, sanitizeUrl } from '../utils/helpers';
+import { InkReveal, useWeddingAnimation } from './animation';
 import { Countdown } from './Countdown';
-import { GoldDivider, MarigoldToran } from './Ornaments';
+import { DiyaMarker, GoldDivider, MarigoldToran } from './Ornaments';
 import { PetalAnimation } from './PetalAnimation';
+
+const HERO_NAME_COLOR = '#FFF8E7';
+const HERO_AMP_COLOR = '#F1D37A';
 
 interface HeroProps {
   couple: InvitationData['couple'];
@@ -15,9 +19,20 @@ interface HeroProps {
   isDateRevealed: boolean;
   onReplayScratchCard: () => void;
   burstTrigger: number;
+  nameRevealActive?: boolean;
+  nameRevealKey?: number;
   palette: ThemePalette;
   fontPair: FontPair;
 }
+
+const AMP_SPARKLES = [
+  { x: -18, y: -14 },
+  { x: 18, y: -16 },
+  { x: -20, y: 12 },
+  { x: 20, y: 14 },
+  { x: 0, y: -22 },
+  { x: 0, y: 20 },
+];
 
 export const Hero: React.FC<HeroProps> = ({
   couple,
@@ -26,16 +41,29 @@ export const Hero: React.FC<HeroProps> = ({
   isDateRevealed,
   onReplayScratchCard,
   burstTrigger,
+  nameRevealActive = true,
+  nameRevealKey = 0,
   palette,
   fontPair,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { canReveal, canAmbient, isOff, prefersReducedMotion } = useWeddingAnimation();
   const [imgError, setImgError] = useState(false);
+  const [heroFailsafe, setHeroFailsafe] = useState(false);
   const safeHeroUrl = sanitizeUrl(couple.heroImage);
   const ordered = getOrderedCouple(couple);
 
   const { scrollY } = useScroll();
   const bgY = useTransform(scrollY, [0, 700], [0, 90]);
+
+  const taglineText = couple.tagline || 'We are getting married';
+  const showLetterTagline = canReveal && !isOff && !prefersReducedMotion && !heroFailsafe;
+  const allowParallax = canAmbient && !prefersReducedMotion;
+
+  useEffect(() => {
+    if (!nameRevealActive) return;
+    const timer = window.setTimeout(() => setHeroFailsafe(true), 2400);
+    return () => window.clearTimeout(timer);
+  }, [nameRevealActive, nameRevealKey]);
 
   return (
     <section
@@ -47,7 +75,7 @@ export const Hero: React.FC<HeroProps> = ({
       }}
     >
       <motion.div
-        style={prefersReducedMotion ? undefined : { y: bgY }}
+        style={allowParallax ? { y: bgY } : undefined}
         className="absolute inset-0 z-0 will-change-transform"
       >
         {safeHeroUrl && !imgError ? (
@@ -77,9 +105,34 @@ export const Hero: React.FC<HeroProps> = ({
         }}
       />
 
-      <div className="absolute top-0 left-0 right-0 z-20">
+      <motion.div
+        className="absolute top-0 left-0 right-0 z-20 pointer-events-none"
+        style={{ transformOrigin: 'top center' }}
+        animate={allowParallax ? { rotate: [-0.9, 0.9, -0.9] } : undefined}
+        transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+      >
         <MarigoldToran goldColor="#E2C267" />
-      </div>
+      </motion.div>
+
+      {/* Corner diyas flickering softly on reveal */}
+      <motion.div
+        aria-hidden="true"
+        initial={canReveal && !isOff ? { opacity: 0, scale: 0.8 } : false}
+        animate={{ opacity: 0.9, scale: 1 }}
+        transition={{ duration: 0.9, delay: 0.2 }}
+        className="hidden sm:block pointer-events-none absolute bottom-10 left-8 z-20"
+      >
+        <DiyaMarker color="#E2C267" className="w-9 h-9" />
+      </motion.div>
+      <motion.div
+        aria-hidden="true"
+        initial={canReveal && !isOff ? { opacity: 0, scale: 0.8 } : false}
+        animate={{ opacity: 0.9, scale: 1 }}
+        transition={{ duration: 0.9, delay: 0.35 }}
+        className="hidden sm:block pointer-events-none absolute bottom-10 right-8 z-20"
+      >
+        <DiyaMarker color="#E2C267" className="w-9 h-9" />
+      </motion.div>
 
       <PetalAnimation
         enabled={petalsEnabled}
@@ -88,23 +141,129 @@ export const Hero: React.FC<HeroProps> = ({
       />
 
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+        initial={isOff ? false : { opacity: 0, y: prefersReducedMotion ? 0 : 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-20 max-w-3xl mx-auto w-full"
       >
-        <p className="text-xs sm:text-sm uppercase tracking-[0.28em] mb-3 text-amber-200/90">
-          {couple.tagline || 'We are getting married'}
-        </p>
-
-        <h1
-          className="text-5xl sm:text-7xl lg:text-8xl font-normal tracking-tight leading-[1.08] text-balance"
-          style={{ fontFamily: fontPair.scriptFont }}
+        {/* Subtle dark gradient scrim behind tagline and couple names for crisp readability on any photo */}
+        <div
+          className="relative px-4 py-3 sm:px-6 sm:py-4 rounded-3xl"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(22,7,12,0.55) 0%, rgba(22,7,12,0.3) 56%, rgba(22,7,12,0) 84%)',
+          }}
         >
-          <span className="gold-foil-text drop-shadow-sm">{ordered.firstName}</span>
-          <span className="mx-2 sm:mx-4 text-amber-200 font-normal">&amp;</span>
-          <span className="gold-foil-text drop-shadow-sm">{ordered.secondName}</span>
-        </h1>
+          <p
+            className="text-xs sm:text-sm uppercase tracking-[0.28em] mb-3"
+            style={{
+              color: HERO_NAME_COLOR,
+              textShadow: '0 1px 10px rgba(0,0,0,0.55)',
+            }}
+          >
+            {showLetterTagline ? (
+              <span aria-label={taglineText} key={`tag-${nameRevealKey}`}>
+                {taglineText.split('').map((ch, idx) => (
+                  <motion.span
+                    key={idx}
+                    initial={{ opacity: 0 }}
+                    animate={nameRevealActive ? { opacity: 1 } : { opacity: 0 }}
+                    transition={{
+                      duration: 0.25,
+                      delay: 1.5 + idx * 0.024,
+                      ease: 'easeOut',
+                    }}
+                  >
+                    {ch}
+                  </motion.span>
+                ))}
+              </span>
+            ) : (
+              taglineText
+            )}
+          </p>
+
+          <h1
+            className="text-5xl sm:text-7xl lg:text-8xl font-normal tracking-tight leading-[1.08] text-balance"
+            style={{ fontFamily: fontPair.scriptFont }}
+          >
+            <InkReveal
+              key={`n1-${nameRevealKey}`}
+              active={nameRevealActive}
+              delay={0.12}
+              duration={1.35}
+              shimmerAfter
+            >
+              <span
+                style={{
+                  color: HERO_NAME_COLOR,
+                  textShadow: '0 2px 14px rgba(0,0,0,0.55)',
+                }}
+              >
+                {ordered.firstName}
+              </span>
+            </InkReveal>
+
+            <span
+              className="relative block w-fit mx-auto my-1 font-normal"
+              style={{
+                color: HERO_AMP_COLOR,
+                textShadow: '0 2px 14px rgba(0,0,0,0.55)',
+              }}
+            >
+              {showLetterTagline ? (
+                <>
+                  <motion.span
+                    key={`amp-${nameRevealKey}`}
+                    className="inline-block"
+                    initial={{ opacity: 0, scale: 0.35 }}
+                    animate={
+                      nameRevealActive ? { opacity: 1, scale: [0.35, 1.24, 1] } : { opacity: 0 }
+                    }
+                    transition={{ duration: 0.5, delay: 1.35, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    &amp;
+                  </motion.span>
+                  {nameRevealActive &&
+                    AMP_SPARKLES.map((sp, idx) => (
+                      <motion.span
+                        key={`sp-${nameRevealKey}-${idx}`}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 top-1/2 w-1.5 h-1.5 rounded-full bg-amber-200"
+                        initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
+                        animate={{
+                          x: sp.x,
+                          y: sp.y,
+                          opacity: [0, 1, 0],
+                          scale: [0, 1.15, 0],
+                        }}
+                        transition={{ duration: 0.6, delay: 1.4, ease: 'easeOut' }}
+                      />
+                    ))}
+                </>
+              ) : (
+                <span>&amp;</span>
+              )}
+            </span>
+
+            <InkReveal
+              key={`n2-${nameRevealKey}`}
+              active={nameRevealActive}
+              delay={0.38}
+              duration={1.35}
+              shimmerAfter
+            >
+              <span
+                style={{
+                  color: HERO_NAME_COLOR,
+                  textShadow: '0 2px 14px rgba(0,0,0,0.55)',
+                }}
+              >
+                {ordered.secondName}
+              </span>
+            </InkReveal>
+          </h1>
+        </div>
 
         <GoldDivider color="#E2C267" />
 
@@ -181,7 +340,7 @@ export const Hero: React.FC<HeroProps> = ({
           aria-label="Scroll to invitation message"
           className="mt-8 inline-flex flex-col items-center text-amber-200/75 hover:text-amber-100 transition-colors"
         >
-          <ChevronDown className="w-5 h-5 animate-bounce" />
+          <ChevronDown className={`w-5 h-5 ${allowParallax ? 'animate-bounce' : ''}`} />
         </a>
       </motion.div>
     </section>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { useElementOnScreen, useWeddingAnimation } from './animation';
 
 interface PetalAnimationProps {
   enabled: boolean;
@@ -29,10 +29,12 @@ export const PetalAnimation: React.FC<PetalAnimationProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const petalsRef = useRef<Petal[]>([]);
-  const prefersReducedMotion = useReducedMotion();
+  const { canAmbient, prefersReducedMotion, isMobileViewport } = useWeddingAnimation();
+  const isOnScreen = useElementOnScreen(canvasRef, '80px 0px');
+  const shouldRun = enabled && canAmbient && !prefersReducedMotion;
 
   useEffect(() => {
-    if (!enabled || prefersReducedMotion) return;
+    if (!shouldRun || !isOnScreen) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -58,7 +60,7 @@ export const PetalAnimation: React.FC<PetalAnimationProps> = ({
 
     const shapes: ('rose' | 'marigold' | 'jasmine')[] = ['rose', 'marigold', 'jasmine'];
     const paletteSet = [colors[0], colors[1], '#FFF8E7', '#FB7185', '#FBBF24'];
-    const petalCount = width < 640 ? 20 : 32;
+    const petalCount = isMobileViewport || width < 640 ? 15 : 28;
 
     petalsRef.current = Array.from({ length: petalCount }, (_, idx) => {
       const shape = shapes[idx % shapes.length];
@@ -150,18 +152,19 @@ export const PetalAnimation: React.FC<PetalAnimationProps> = ({
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', resize);
     };
-  }, [enabled, prefersReducedMotion, colors]);
+  }, [shouldRun, isOnScreen, isMobileViewport, colors]);
 
   // Trigger extra petal shower burst when burstTrigger increments
   useEffect(() => {
-    if (!burstTrigger || !enabled || prefersReducedMotion) return;
+    if (!burstTrigger || !shouldRun) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const width = canvas.parentElement?.clientWidth || 400;
     const shapes: ('rose' | 'marigold' | 'jasmine')[] = ['rose', 'marigold', 'jasmine'];
     const burstColors = [colors[0], colors[1], '#FBBF24', '#FFFDF5'];
+    const burstCount = isMobileViewport ? 12 : 18;
 
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < burstCount; i++) {
       const shape = shapes[i % shapes.length];
       petalsRef.current.push({
         x: width * (0.2 + Math.random() * 0.6),
@@ -178,12 +181,13 @@ export const PetalAnimation: React.FC<PetalAnimationProps> = ({
         shape,
       });
     }
-    if (petalsRef.current.length > 56) {
-      petalsRef.current = petalsRef.current.slice(-56);
+    const maxTotal = isMobileViewport ? 28 : 52;
+    if (petalsRef.current.length > maxTotal) {
+      petalsRef.current = petalsRef.current.slice(-maxTotal);
     }
-  }, [burstTrigger, enabled, prefersReducedMotion, colors]);
+  }, [burstTrigger, shouldRun, isMobileViewport, colors]);
 
-  if (!enabled || prefersReducedMotion) return null;
+  if (!shouldRun) return null;
 
   return (
     <canvas

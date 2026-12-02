@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { Camera, ExternalLink } from 'lucide-react';
 import { ThemePalette, FontPair } from '../data/themes';
 import { InvitationData } from '../types/invitation';
 import { sanitizeUrl } from '../utils/helpers';
+import { GlowSpaceText, LotusBloom, useSafeReveal, useWeddingAnimation } from './animation';
 import { FairyLights, GoldDivider } from './Ornaments';
 
 interface KwikpicPhotosProps {
@@ -17,7 +18,9 @@ export const KwikpicPhotos: React.FC<KwikpicPhotosProps> = ({
   palette,
   fontPair,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { isOff, prefersReducedMotion } = useWeddingAnimation();
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const { isRevealed, isForced } = useSafeReveal(contentRef);
   const [qrError, setQrError] = useState(false);
 
   const safeKwikUrl = sanitizeUrl(photos.kwikUrl) || 'https://kwikpic.in';
@@ -36,11 +39,12 @@ export const KwikpicPhotos: React.FC<KwikpicPhotosProps> = ({
       </div>
 
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        ref={contentRef}
+        initial={isOff || isForced ? false : { opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
+        animate={isRevealed || isForced ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 max-w-3xl mx-auto text-center w-full"
+        style={isForced || isOff ? { opacity: 1, transform: 'none' } : undefined}
       >
         <div
           className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
@@ -52,19 +56,23 @@ export const KwikpicPhotos: React.FC<KwikpicPhotosProps> = ({
           <Camera className="w-7 h-7" />
         </div>
 
-        <p
+        <GlowSpaceText
+          as="p"
           className="text-xs uppercase tracking-[0.26em] mb-2"
+          finalLetterSpacing="0.26em"
           style={{ color: palette.accent }}
         >
           Wedding Album
-        </p>
+        </GlowSpaceText>
 
-        <h2
+        <GlowSpaceText
+          as="h2"
+          delay={0.08}
           className="text-4xl sm:text-5xl font-medium tracking-tight text-balance"
           style={{ fontFamily: fontPair.headingFont, color: palette.primary }}
         >
           {photos.title || 'Get Your Photos & Videos'}
-        </h2>
+        </GlowSpaceText>
 
         <GoldDivider color={palette.accent} />
 
@@ -107,6 +115,8 @@ export const KwikpicPhotos: React.FC<KwikpicPhotosProps> = ({
             </div>
           )}
         </div>
+
+        <LotusBloom color={palette.accent} className="mt-10" />
       </motion.div>
     </section>
   );

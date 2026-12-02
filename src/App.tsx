@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Lock } from 'lucide-react';
+import { AnimationProvider } from './components/animation';
 import { Cover } from './components/Cover';
 import { EditPanel } from './components/EditPanel';
 import { Events } from './components/Events';
@@ -86,6 +87,8 @@ export default function App() {
   const [dateRevealed, setDateRevealed] = useState<boolean>(loadDateRevealed);
   const [showScratchCard, setShowScratchCard] = useState(false);
   const [petalBurstCount, setPetalBurstCount] = useState(0);
+  const [nameRevealActive, setNameRevealActive] = useState(false);
+  const [nameRevealKey, setNameRevealKey] = useState(0);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [pinPromptOpen, setPinPromptOpen] = useState(false);
@@ -107,6 +110,7 @@ export default function App() {
         settings: { ...prev.settings, previewMode: false },
       }));
       setIsOpened(true);
+      setNameRevealActive(true);
     }
   }, []);
 
@@ -119,6 +123,7 @@ export default function App() {
           settings: { ...prev.settings, previewMode: false },
         }));
         setIsOpened(true);
+        setNameRevealActive(true);
         setIsEditOpen(true);
       }
     };
@@ -155,10 +160,14 @@ export default function App() {
   const handleOpenInvitation = () => {
     setIsOpened(true);
     setIsMusicPlaying(true);
+    setPetalBurstCount((c) => c + 1);
     // Start YouTube/Audio immediately inside user tap gesture
     musicControllerRef.current?.startFromUserGesture();
     if (data.scratchCard.enabled && !dateRevealed) {
       setShowScratchCard(true);
+    } else {
+      setNameRevealActive(true);
+      setNameRevealKey((k) => k + 1);
     }
   };
 
@@ -166,6 +175,8 @@ export default function App() {
     setDateRevealed(true);
     setShowScratchCard(false);
     setPetalBurstCount((c) => c + 1);
+    setNameRevealActive(true);
+    setNameRevealKey((k) => k + 1);
     try {
       localStorage.setItem(REVEAL_STORAGE_KEY, 'true');
     } catch {
@@ -253,7 +264,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen relative" style={pageBackgroundStyle}>
+    <AnimationProvider>
+      <div className="min-h-screen relative" style={pageBackgroundStyle}>
       {data.theme.backgroundStyle === 'pattern' && (
         <div
           aria-hidden="true"
@@ -311,6 +323,8 @@ export default function App() {
           isDateRevealed={effectiveDateVisible}
           onReplayScratchCard={handleReplayScratchCard}
           burstTrigger={petalBurstCount}
+          nameRevealActive={nameRevealActive}
+          nameRevealKey={nameRevealKey}
           palette={palette}
           fontPair={fontPair}
         />
@@ -441,6 +455,7 @@ export default function App() {
           {toastMessage}
         </div>
       )}
-    </div>
+      </div>
+    </AnimationProvider>
   );
 }

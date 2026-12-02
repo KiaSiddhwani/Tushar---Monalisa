@@ -7,7 +7,20 @@ import galleryHaldiImg from '../assets/images/gallery_haldi_1796114099430.jpg';
 import galleryMehendiImg from '../assets/images/gallery_mehendi_1796114099108.jpg';
 import gallerySangeetImg from '../assets/images/gallery_sangeet_1796114100331.jpg';
 import galleryMandapImg from '../assets/images/gallery_mandap_1796114100941.jpg';
-import { InvitationData } from '../types/invitation';
+import { AnimationLevel, InvitationData } from '../types/invitation';
+
+export function getDefaultAnimationLevel(): AnimationLevel {
+  if (typeof window === 'undefined') return 'full';
+  try {
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4;
+    const verySmallScreen = window.innerWidth < 400;
+    if (lowMemory || verySmallScreen) return 'light';
+  } catch {
+    // ignore
+  }
+  return 'full';
+}
 
 export const DEFAULT_INVITATION_DATA: InvitationData = {
   couple: {
@@ -29,6 +42,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
     time: '10:00',
     celebrationStartNote: 'Celebrations begin 20 January 2027',
     city: 'Ujjain, Madhya Pradesh',
+    invocationText: 'Shree Ganeshaya Namah',
     welcomeHeading: 'With Blessings & Joy',
     mainVenueName: 'Gaurison Hotel & Resort',
     mainVenueAddress:
@@ -157,6 +171,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
     backgroundImageUrl: '',
     fontPairId: 'playfair-jakarta',
     petalsEnabled: true,
+    animationLevel: getDefaultAnimationLevel(),
   },
   settings: {
     previewMode: false,

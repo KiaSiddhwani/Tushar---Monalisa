@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { ArrowDown, Sparkles } from 'lucide-react';
 import { FontPair, ThemePalette } from '../data/themes';
 import { FoilColorId, ScratchCardConfig } from '../types/invitation';
 import { formatTime12h, getDateParts, playRevealChime } from '../utils/helpers';
+import { FireworkBurst, GlowSpaceText, useWeddingAnimation } from './animation';
 import { FloralCluster, GoldDivider, MandalaCrest } from './Ornaments';
 
 interface ScratchCardProps {
@@ -65,12 +66,13 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
   musicEnabled,
   onComplete,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { canAmbient, isOff, prefersReducedMotion, isMobileViewport } = useWeddingAnimation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isDrawingRef = useRef(false);
   const lastPosRef = useRef<{ x: number; y: number } | null>(null);
   const clearedRef = useRef(false);
+  const completedOnceRef = useRef(false);
   const [isCleared, setIsCleared] = useState(false);
   const [scratchPercent, setScratchPercent] = useState(0);
   const [confetti, setConfetti] = useState<ConfettiDot[]>([]);
@@ -149,6 +151,20 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
     };
   }, [paintFoil]);
 
+  const handleContinue = useCallback(() => {
+    if (completedOnceRef.current) return;
+    completedOnceRef.current = true;
+    onComplete();
+  }, [onComplete]);
+
+  useEffect(() => {
+    if (!isCleared) return;
+    const timer = window.setTimeout(() => {
+      handleContinue();
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [isCleared, handleContinue]);
+
   const triggerRevealCelebration = useCallback(() => {
     if (clearedRef.current) return;
     clearedRef.current = true;
@@ -157,9 +173,14 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
     if (musicEnabled) {
       playRevealChime();
     }
+    if (!canAmbient || isOff || prefersReducedMotion) {
+      setConfetti([]);
+      return;
+    }
     const burstColors = ['#F59E0B', '#BE123C', '#FDE68A', '#FB7185', '#FFFFFF'];
+    const count = isMobileViewport ? 16 : 26;
     setConfetti(
-      Array.from({ length: 28 }, (_, i) => ({
+      Array.from({ length: count }, (_, i) => ({
         id: i,
         x: (Math.random() - 0.5) * 320,
         y: (Math.random() - 0.65) * 320,
@@ -167,7 +188,7 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
         size: 5 + Math.random() * 6,
       }))
     );
-  }, [musicEnabled]);
+  }, [musicEnabled, canAmbient, isOff, prefersReducedMotion, isMobileViewport]);
 
   const checkScratchedPercentage = () => {
     const canvas = canvasRef.current;
@@ -257,7 +278,7 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.45 } }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center p-5 sm:p-8 overflow-y-auto"
+      className="fixed inset-0 z-40 flex flex-col items-center justify-center p-5 sm:p-8 overflow-y-auto"
       style={{
         background: `radial-gradient(circle at 50% 35%, ${palette.bgSecondary} 0%, ${palette.bg} 75%)`,
         color: palette.text,
@@ -281,12 +302,13 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
           {coupleLabel}
         </p>
 
-        <h2
+        <GlowSpaceText
+          as="h2"
           className="text-3xl sm:text-4xl font-medium mb-2 text-balance"
           style={{ fontFamily: fontPair.headingFont, color: palette.primary }}
         >
           {isCleared ? config.revealMessage || 'Save the date!' : 'An Auspicious Date Awaits'}
-        </h2>
+        </GlowSpaceText>
 
         <GoldDivider color={palette.accent} />
 
@@ -330,7 +352,10 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
             )}
           </div>
 
+          <FireworkBurst trigger={isCleared} />
+
           {isCleared &&
+            canAmbient &&
             !prefersReducedMotion &&
             confetti.map((dot) => (
               <motion.span
@@ -364,9 +389,9 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
           {isCleared ? (
             <motion.button
               type="button"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              initial={isOff || prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              onClick={onComplete}
+              onClick={handleContinue}
               className="min-h-[48px] px-8 py-3 rounded-full text-sm font-medium inline-flex items-center gap-2 shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
               style={{
                 backgroundColor: palette.primary,
@@ -386,7 +411,7 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
               </p>
               <button
                 type="button"
-                onClick={onComplete}
+                onClick={handleContinue}
                 className="text-xs underline underline-offset-4 opacity-70 hover:opacity-100 py-1 px-3 cursor-pointer"
                 style={{ color: palette.textMuted }}
               >

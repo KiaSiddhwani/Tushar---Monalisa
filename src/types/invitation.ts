@@ -23,6 +23,8 @@ export type ImagePosition = 'top' | 'center' | 'bottom';
 
 export type HostSide = 'groom' | 'bride';
 
+export type AnimationLevel = 'full' | 'light' | 'off';
+
 export interface WeddingEvent {
   id: string;
   name: string;
@@ -70,6 +72,7 @@ export interface InvitationData {
     time: string; // HH:mm
     celebrationStartNote: string;
     city: string;
+    invocationText: string;
     welcomeHeading: string;
     mainVenueName: string;
     mainVenueAddress: string;
@@ -111,6 +114,7 @@ export interface InvitationData {
     backgroundImageUrl: string;
     fontPairId: FontPairId;
     petalsEnabled: boolean;
+    animationLevel: AnimationLevel;
   };
   settings: {
     previewMode: boolean;

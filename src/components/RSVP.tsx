@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
+import React, { useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { AlertCircle, Check, Loader2, Send } from 'lucide-react';
 import { ThemePalette, FontPair } from '../data/themes';
 import { InvitationData, WeddingEvent } from '../types/invitation';
 import { formatShortDate, sanitizeUrl } from '../utils/helpers';
-import { FloralCluster, GoldDivider } from './Ornaments';
+import { GlowSpaceText, LotusBloom, useSafeReveal, useWeddingAnimation } from './animation';
+import { FloralCluster, GoldDivider, MarigoldToran } from './Ornaments';
 
 interface RSVPProps {
   rsvp: InvitationData['rsvp'];
@@ -18,12 +19,14 @@ const PetalBurstCelebration: React.FC<{ accent: string; primary: string }> = ({
   accent,
   primary,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { canAmbient, isOff, prefersReducedMotion } = useWeddingAnimation();
   const petals = [0, 45, 90, 135, 180, 225, 270, 315];
 
   return (
     <div className="relative w-28 h-28 mx-auto mb-5 flex items-center justify-center" aria-hidden="true">
-      {!prefersReducedMotion &&
+      {canAmbient &&
+        !isOff &&
+        !prefersReducedMotion &&
         petals.map((angle, i) => {
           const rad = (angle * Math.PI) / 180;
           return (
@@ -78,8 +81,23 @@ export const RSVP: React.FC<RSVPProps> = ({
   palette,
   fontPair,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { canReveal, canAmbient, isOff, prefersReducedMotion, isMobileViewport } =
+    useWeddingAnimation();
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const { isRevealed, isForced } = useSafeReveal(contentRef);
   const [name, setName] = useState('');
+
+  const successFlowers = useMemo(() => {
+    const count = isMobileViewport ? 12 : 18;
+    const colors = [palette.accent, '#F59E0B', palette.primary, '#FB7185'];
+    return Array.from({ length: count }, (_, i) => ({
+      id: i,
+      left: 6 + ((i * 88) / Math.max(1, count - 1)),
+      delay: (i % 5) * 0.11,
+      drift: ((i % 3) - 1) * 24,
+      color: colors[i % colors.length],
+    }));
+  }, [isMobileViewport, palette.accent, palette.primary]);
   const [phone, setPhone] = useState('');
   const [attending, setAttending] = useState<'Yes' | 'No'>('Yes');
   const [guests, setGuests] = useState<number>(2);
@@ -198,25 +216,30 @@ export const RSVP: React.FC<RSVPProps> = ({
       />
 
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        ref={contentRef}
+        initial={isOff || isForced ? false : { opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
+        animate={isRevealed || isForced ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 max-w-2xl mx-auto w-full"
+        style={isForced || isOff ? { opacity: 1, transform: 'none' } : undefined}
       >
         <div className="text-center mb-10">
-          <p
+          <GlowSpaceText
+            as="p"
             className="text-xs uppercase tracking-[0.26em] mb-2"
+            finalLetterSpacing="0.26em"
             style={{ color: palette.accent }}
           >
             Kindly Respond
-          </p>
-          <h2
+          </GlowSpaceText>
+          <GlowSpaceText
+            as="h2"
+            delay={0.08}
             className="text-4xl sm:text-5xl font-medium tracking-tight text-balance"
             style={{ fontFamily: fontPair.headingFont, color: palette.primary }}
           >
             RSVP
-          </h2>
+          </GlowSpaceText>
           <GoldDivider color={palette.accent} />
           <p className="text-sm sm:text-base mt-3" style={{ color: palette.textMuted }}>
             {rsvp.confirmationNote}
@@ -232,25 +255,86 @@ export const RSVP: React.FC<RSVPProps> = ({
           {status === 'success' ? (
             <motion.div
               key="success"
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
+              initial={isOff ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="text-center py-8"
+              className="relative overflow-hidden text-center py-10 px-4 rounded-3xl"
             >
-              <PetalBurstCelebration accent={palette.accent} primary={palette.primary} />
-              <h3
-                className="text-3xl sm:text-4xl font-normal mb-2"
-                style={{ fontFamily: fontPair.scriptFont, color: palette.primary }}
-              >
-                {attending === 'Yes'
-                  ? `We can't wait to celebrate with you, ${name}!`
-                  : `Thank you for your warm wishes, ${name}`}
-              </h3>
-              <p className="text-sm sm:text-base max-w-md mx-auto mb-6" style={{ color: palette.textMuted }}>
-                {attending === 'Yes'
-                  ? `Your RSVP for ${guests} ${guests === 1 ? 'guest' : 'guests'} has been recorded with love from ${coupleLabel}.`
-                  : 'You will be warmly remembered and missed at the celebrations.'}
-              </p>
+              {/* Garland drop from top */}
+              {canReveal && !isOff && !prefersReducedMotion && (
+                <motion.div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 right-0"
+                  initial={{ y: -68, opacity: 0 }}
+                  animate={{ y: 0, opacity: 0.95 }}
+                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <MarigoldToran goldColor={palette.accent} />
+                </motion.div>
+              )}
+
+              {/* Celebration flower shower */}
+              {canAmbient && !prefersReducedMotion && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  {successFlowers.map((fl) => (
+                    <motion.span
+                      key={fl.id}
+                      className="absolute -top-4 w-2.5 h-3.5 rounded-full"
+                      style={{
+                        left: `${fl.left}%`,
+                        backgroundColor: fl.color,
+                        borderRadius: '60% 40% 70% 30%',
+                      }}
+                      initial={{ y: 0, x: 0, opacity: 0, rotate: 0 }}
+                      animate={{
+                        y: 360,
+                        x: fl.drift,
+                        opacity: [0, 0.85, 0],
+                        rotate: 220,
+                      }}
+                      transition={{ duration: 2.2, delay: fl.delay, ease: 'easeIn' }}
+                    />
+                  ))}
+                </div>
+              )}
+
+              <div className="relative z-10 pt-8">
+                <PetalBurstCelebration accent={palette.accent} primary={palette.primary} />
+                {(() => {
+                  const thankYouText =
+                    attending === 'Yes'
+                      ? `We can't wait to celebrate with you, ${name}!`
+                      : `Thank you for your warm wishes, ${name}`;
+                  return (
+                    <h3
+                      className="text-3xl sm:text-4xl font-normal mb-2"
+                      style={{ fontFamily: fontPair.scriptFont, color: palette.primary }}
+                    >
+                      {canReveal && !isOff && !prefersReducedMotion ? (
+                        <span aria-label={thankYouText}>
+                          {thankYouText.split('').map((ch, idx) => (
+                            <motion.span
+                              key={idx}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ duration: 0.14, delay: 0.25 + idx * 0.022 }}
+                            >
+                              {ch}
+                            </motion.span>
+                          ))}
+                        </span>
+                      ) : (
+                        thankYouText
+                      )}
+                    </h3>
+                  );
+                })()}
+                <p className="text-sm sm:text-base max-w-md mx-auto mb-6" style={{ color: palette.textMuted }}>
+                  {attending === 'Yes'
+                    ? `Your RSVP for ${guests} ${guests === 1 ? 'guest' : 'guests'} has been recorded with love from ${coupleLabel}.`
+                    : 'You will be warmly remembered and missed at the celebrations.'}
+                </p>
+              </div>
 
               {savedLocallyOnly && (
                 <p
@@ -485,6 +569,8 @@ export const RSVP: React.FC<RSVPProps> = ({
             </motion.form>
           )}
         </AnimatePresence>
+
+        <LotusBloom color={palette.accent} className="mt-10" />
       </motion.div>
     </section>
   );

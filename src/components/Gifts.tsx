@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { Check, Copy, Gift, QrCode } from 'lucide-react';
 import { ThemePalette, FontPair } from '../data/themes';
 import { InvitationData } from '../types/invitation';
 import { sanitizeUrl } from '../utils/helpers';
+import { GlowSpaceText, LotusBloom, useSafeReveal, useWeddingAnimation } from './animation';
 import { FloralCluster, GoldDivider } from './Ornaments';
 
 interface GiftsProps {
@@ -13,7 +14,9 @@ interface GiftsProps {
 }
 
 export const Gifts: React.FC<GiftsProps> = ({ gifts, palette, fontPair }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { isOff, prefersReducedMotion } = useWeddingAnimation();
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const { isRevealed, isForced } = useSafeReveal(contentRef);
   const [copied, setCopied] = useState(false);
   const [qrError, setQrError] = useState(false);
 
@@ -55,11 +58,12 @@ export const Gifts: React.FC<GiftsProps> = ({ gifts, palette, fontPair }) => {
       />
 
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        ref={contentRef}
+        initial={isOff || isForced ? false : { opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
+        animate={isRevealed || isForced ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 max-w-2xl mx-auto text-center w-full"
+        style={isForced || isOff ? { opacity: 1, transform: 'none' } : undefined}
       >
         <div
           className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
@@ -71,19 +75,23 @@ export const Gifts: React.FC<GiftsProps> = ({ gifts, palette, fontPair }) => {
           <Gift className="w-6 h-6" />
         </div>
 
-        <p
+        <GlowSpaceText
+          as="p"
           className="text-xs uppercase tracking-[0.26em] mb-2"
+          finalLetterSpacing="0.26em"
           style={{ color: palette.accent }}
         >
           Tokens of Love
-        </p>
+        </GlowSpaceText>
 
-        <h2
+        <GlowSpaceText
+          as="h2"
+          delay={0.08}
           className="text-4xl sm:text-5xl font-medium tracking-tight text-balance"
           style={{ fontFamily: fontPair.headingFont, color: palette.primary }}
         >
           Blessings &amp; Shagun
-        </h2>
+        </GlowSpaceText>
 
         <GoldDivider color={palette.accent} />
 
@@ -182,6 +190,8 @@ export const Gifts: React.FC<GiftsProps> = ({ gifts, palette, fontPair }) => {
             )}
           </div>
         )}
+
+        <LotusBloom color={palette.accent} className="mt-10" />
       </motion.div>
     </section>
   );

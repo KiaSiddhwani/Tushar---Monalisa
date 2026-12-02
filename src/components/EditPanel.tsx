@@ -48,6 +48,7 @@ import {
   fileToCompressedDataUrl,
   sanitizeUrl,
 } from '../utils/helpers';
+import { AnimationLevel, useWeddingAnimation } from './animation';
 
 type TabId =
   | 'couple'
@@ -106,6 +107,8 @@ export const EditPanel: React.FC<EditPanelProps> = ({
   onEnablePreviewMode,
   onReplayScratchCard,
 }) => {
+  const { animationLevel, setAnimationLevel, invocationText, setInvocationText } =
+    useWeddingAnimation();
   const [activeTab, setActiveTab] = useState<TabId>('couple');
   const [expandedEventId, setExpandedEventId] = useState<string | null>(
     data.events[0]?.id ?? null
@@ -564,6 +567,17 @@ export const EditPanel: React.FC<EditPanelProps> = ({
                       type="text"
                       value={data.wedding.welcomeHeading}
                       onChange={(e) => updateWedding({ welcomeHeading: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Auspicious Invocation (Above Kalash)</label>
+                    <input
+                      type="text"
+                      value={invocationText}
+                      onChange={(e) => setInvocationText(e.target.value)}
+                      placeholder="Shree Ganeshaya Namah"
                       className={inputClass}
                     />
                   </div>
@@ -1119,6 +1133,37 @@ export const EditPanel: React.FC<EditPanelProps> = ({
                         }`}
                       />
                     </button>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl border border-stone-200 bg-white space-y-2.5">
+                    <div>
+                      <p className="text-sm font-medium text-stone-900">Animation Level</p>
+                      <p className="text-xs text-stone-500">
+                        Full: doors, ambient &amp; fireworks · Light: text &amp; reveals · Off: static
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(
+                        [
+                          { id: 'full', label: 'Full' },
+                          { id: 'light', label: 'Light' },
+                          { id: 'off', label: 'Off' },
+                        ] as { id: AnimationLevel; label: string }[]
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setAnimationLevel(opt.id)}
+                          className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${
+                            animationLevel === opt.id
+                              ? 'border-amber-800 bg-amber-900 text-white'
+                              : 'border-stone-200 bg-white text-stone-700'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}

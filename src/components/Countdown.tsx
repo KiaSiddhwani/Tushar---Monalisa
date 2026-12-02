@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ThemePalette, FontPair } from '../data/themes';
+import { FlipDigits } from './animation';
 
 interface CountdownProps {
   targetDate: string;
@@ -92,7 +93,7 @@ export const Countdown: React.FC<CountdownProps> = ({
                 color: onHeroOverlay ? '#FFFDF7' : palette.primary,
               }}
             >
-              {String(unit.value).padStart(2, '0')}
+              <FlipDigits value={String(unit.value).padStart(2, '0')} mode="change" />
             </div>
             <div
               className="text-[10px] sm:text-xs uppercase tracking-[0.2em]"

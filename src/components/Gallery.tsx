@@ -1,9 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { ChevronLeft, ChevronRight, Image as ImageIcon, X } from 'lucide-react';
 import { ThemePalette, FontPair } from '../data/themes';
 import { GalleryImage } from '../types/invitation';
 import { sanitizeUrl } from '../utils/helpers';
+import {
+  DrawPath,
+  GlowSpaceText,
+  LotusBloom,
+  useSafeReveal,
+  useWeddingAnimation,
+} from './animation';
 import { FloralCluster, GoldDivider } from './Ornaments';
 
 interface GalleryProps {
@@ -12,11 +19,125 @@ interface GalleryProps {
   fontPair: FontPair;
 }
 
+interface GalleryArchTileProps {
+  img: GalleryImage;
+  idx: number;
+  safeUrl: string;
+  hasFailed: boolean;
+  palette: ThemePalette;
+  onOpen: () => void;
+  onImageError: () => void;
+}
+
+const GalleryArchTile: React.FC<GalleryArchTileProps> = ({
+  img,
+  idx,
+  safeUrl,
+  hasFailed,
+  palette,
+  onOpen,
+  onImageError,
+}) => {
+  const tileRef = useRef<HTMLButtonElement | null>(null);
+  const { canReveal, isOff, prefersReducedMotion } = useWeddingAnimation();
+  const { isRevealed, isForced } = useSafeReveal(tileRef, idx * 120);
+  const skipAnim = isOff || !canReveal || prefersReducedMotion;
+
+  return (
+    <button
+      ref={tileRef}
+      type="button"
+      onClick={onOpen}
+      className="w-full max-w-[300px] md:max-w-none md:snap-start md:shrink-0 md:w-[250px] text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4"
+    >
+      <div
+        className="aspect-[3/4] w-full rounded-t-[130px] rounded-b-2xl overflow-hidden relative transition-transform duration-300 group-hover:scale-[1.02]"
+        style={{
+          backgroundColor: palette.bgSecondary,
+          border: `1px solid ${palette.border}`,
+        }}
+      >
+        {safeUrl && !hasFailed ? (
+          skipAnim || isForced ? (
+            <img
+              src={safeUrl}
+              alt={img.caption || `Wedding gallery photo ${idx + 1}`}
+              referrerPolicy="no-referrer"
+              onError={onImageError}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <motion.div
+              className="w-full h-full"
+              initial={{ clipPath: 'inset(100% 0 0 0)', opacity: 0.6 }}
+              animate={
+                isRevealed
+                  ? { clipPath: 'inset(0% 0 0 0)', opacity: 1 }
+                  : undefined
+              }
+              transition={{
+                duration: 0.85,
+                delay: idx * 0.12,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            >
+              <img
+                src={safeUrl}
+                alt={img.caption || `Wedding gallery photo ${idx + 1}`}
+                referrerPolicy="no-referrer"
+                onError={onImageError}
+                className="w-full h-full object-cover"
+              />
+            </motion.div>
+          )
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center p-4">
+            <ImageIcon
+              className="w-8 h-8 opacity-40 mb-1"
+              style={{ color: palette.accent }}
+            />
+            <span className="text-xs opacity-60" style={{ color: palette.textMuted }}>
+              {img.caption || 'Memory'}
+            </span>
+          </div>
+        )}
+
+        {/* Thin self-drawing gold arch border */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 200 266"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 w-full h-full z-10"
+        >
+          <DrawPath
+            d="M 8 258 L 8 108 A 92 92 0 0 1 192 108 L 192 258 Z"
+            stroke={palette.accent}
+            strokeWidth={1.3}
+            strokeOpacity={0.78}
+            delay={idx * 0.12 + 0.15}
+            duration={1.05}
+          />
+        </svg>
+      </div>
+      {img.caption && (
+        <p
+          className="mt-2.5 text-center text-sm truncate px-1"
+          style={{ color: palette.textMuted }}
+        >
+          {img.caption}
+        </p>
+      )}
+    </button>
+  );
+};
+
 export const Gallery: React.FC<GalleryProps> = ({ images, palette, fontPair }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { isOff, prefersReducedMotion } = useWeddingAnimation();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const { isRevealed: headerRevealed, isForced: headerForced } = useSafeReveal(headerRef);
 
   const validImages = images.filter((img) => sanitizeUrl(img.url));
 
@@ -61,24 +182,29 @@ export const Gallery: React.FC<GalleryProps> = ({ images, palette, fontPair }) =
 
       <div className="relative z-10 max-w-6xl mx-auto w-full">
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          ref={headerRef}
+          initial={isOff || headerForced ? false : { opacity: 0, y: prefersReducedMotion ? 0 : 18 }}
+          animate={headerRevealed || headerForced ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="text-center mb-10 sm:mb-14"
+          style={headerForced || isOff ? { opacity: 1, transform: 'none' } : undefined}
         >
-          <p
+          <GlowSpaceText
+            as="p"
             className="text-xs uppercase tracking-[0.26em] mb-2"
+            finalLetterSpacing="0.26em"
             style={{ color: palette.accent }}
           >
             Captured Moments
-          </p>
-          <h2
+          </GlowSpaceText>
+          <GlowSpaceText
+            as="h2"
+            delay={0.08}
             className="text-4xl sm:text-5xl font-medium tracking-tight text-balance"
             style={{ fontFamily: fontPair.headingFont, color: palette.primary }}
           >
             Moments &amp; Memories
-          </h2>
+          </GlowSpaceText>
           <GoldDivider color={palette.accent} />
         </motion.div>
 
@@ -121,58 +247,22 @@ export const Gallery: React.FC<GalleryProps> = ({ images, palette, fontPair }) =
               validImages.length <= 4 ? 'lg:justify-center' : ''
             }`}
           >
-            {validImages.map((img, idx) => {
-              const safeUrl = sanitizeUrl(img.url);
-              const hasFailed = failedIds[img.id];
-
-              return (
-                <button
-                  key={img.id}
-                  type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  className="w-full max-w-[300px] md:max-w-none md:snap-start md:shrink-0 md:w-[250px] text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4"
-                >
-                  <div
-                    className="aspect-[3/4] w-full rounded-2xl overflow-hidden relative transition-transform duration-300 group-hover:scale-[1.02]"
-                    style={{
-                      backgroundColor: palette.bgSecondary,
-                      border: `1px solid ${palette.border}`,
-                    }}
-                  >
-                    {safeUrl && !hasFailed ? (
-                      <img
-                        src={safeUrl}
-                        alt={img.caption || `Wedding gallery photo ${idx + 1}`}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        onError={() => setFailedIds((prev) => ({ ...prev, [img.id]: true }))}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-4">
-                        <ImageIcon
-                          className="w-8 h-8 opacity-40 mb-1"
-                          style={{ color: palette.accent }}
-                        />
-                        <span className="text-xs opacity-60" style={{ color: palette.textMuted }}>
-                          {img.caption || 'Memory'}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  {img.caption && (
-                    <p
-                      className="mt-2.5 text-center text-sm truncate px-1"
-                      style={{ color: palette.textMuted }}
-                    >
-                      {img.caption}
-                    </p>
-                  )}
-                </button>
-              );
-            })}
+            {validImages.map((img, idx) => (
+              <GalleryArchTile
+                key={img.id}
+                img={img}
+                idx={idx}
+                safeUrl={sanitizeUrl(img.url)}
+                hasFailed={Boolean(failedIds[img.id])}
+                palette={palette}
+                onOpen={() => setLightboxIndex(idx)}
+                onImageError={() => setFailedIds((prev) => ({ ...prev, [img.id]: true }))}
+              />
+            ))}
           </div>
         </div>
+
+        <LotusBloom color={palette.accent} className="mt-10" />
       </div>
 
       {/* Lightbox */}
