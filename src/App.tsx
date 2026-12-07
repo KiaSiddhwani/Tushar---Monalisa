@@ -85,6 +85,7 @@ function loadInitialData(): InvitationData {
       rsvp: {
         ...DEFAULT_INVITATION_DATA.rsvp,
         ...parsed.rsvp,
+        appsScriptUrl: parsed.rsvp?.appsScriptUrl || DEFAULT_INVITATION_DATA.rsvp.appsScriptUrl,
         sheetUrl: parsed.rsvp?.sheetUrl || DEFAULT_INVITATION_DATA.rsvp.sheetUrl,
       },
       theme: { ...DEFAULT_INVITATION_DATA.theme, ...parsed.theme },

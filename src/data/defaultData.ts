@@ -154,8 +154,8 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
     trackTitle: 'Wedding Celebration Melody',
   },
   rsvp: {
-    appsScriptUrl: '',
-    sheetUrl: 'https://docs.google.com/spreadsheets/d/1l7XQwY2pKtOgtct0eTkDSsC9FGcnYvLT_iHrcb6IqvU/edit',
+    appsScriptUrl: 'https://script.google.com/macros/s/AKfycbyK33-0Dvx0s_XW1oVbRPmWWGvwIMIygqc9ybKf65n6B8RoF3yZo2DayT_46rDWIVJneQ/exec',
+    sheetUrl: '',
     deadlineDate: '2027-01-10',
     showEventCheckboxes: true,
     confirmationNote: 'Kindly confirm your presence so we can prepare a warm welcome for you.',
