@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { AlertCircle, Check, Loader2, Send } from 'lucide-react';
+import { AlertCircle, Check, Loader2, Minus, Plus, Send } from 'lucide-react';
 import { ThemePalette, FontPair } from '../data/themes';
 import { InvitationData, WeddingEvent } from '../types/invitation';
 import { formatShortDate, sanitizeUrl } from '../utils/helpers';
@@ -101,6 +101,7 @@ export const RSVP: React.FC<RSVPProps> = ({
   const [phone, setPhone] = useState('');
   const [attending, setAttending] = useState<'Yes' | 'No'>('Yes');
   const [guests, setGuests] = useState<number>(2);
+  const [guestsText, setGuestsText] = useState<string>('2');
   const [selectedEvents, setSelectedEvents] = useState<string[]>(() =>
     events.map((e) => e.name)
   );
@@ -208,6 +209,7 @@ export const RSVP: React.FC<RSVPProps> = ({
     setPhone('');
     setAttending('Yes');
     setGuests(2);
+    setGuestsText('2');
     setSelectedEvents(events.map((e) => e.name));
     setMessage('');
     setStatus('idle');
@@ -477,24 +479,77 @@ export const RSVP: React.FC<RSVPProps> = ({
                   <div>
                     <label
                       htmlFor="rsvp-guests"
-                      className="block text-[11px] font-medium uppercase tracking-[0.2em] mb-1"
+                      className="block text-[11px] font-medium uppercase tracking-[0.2em] mb-2.5"
                       style={{ color: palette.accent }}
                     >
                       Number of Guests
                     </label>
-                    <input
-                      id="rsvp-guests"
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={guests}
-                      onChange={(e) => setGuests(Math.max(1, Number(e.target.value) || 1))}
-                      className="w-full min-h-[44px] py-2 bg-transparent border-b-2 text-base tabular-nums outline-none"
+                    <div
+                      className="inline-flex items-center rounded-full p-1 gap-1"
                       style={{
-                        color: palette.text,
-                        borderColor: palette.border,
+                        backgroundColor: palette.accentSoft,
                       }}
-                    />
+                    >
+                      <button
+                        type="button"
+                        aria-label="Decrease number of guests"
+                        disabled={guests <= 1}
+                        onClick={() => {
+                          const next = Math.max(1, guests - 1);
+                          setGuests(next);
+                          setGuestsText(String(next));
+                        }}
+                        className="w-10 h-10 rounded-full flex items-center justify-center transition-opacity disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                        style={{
+                          backgroundColor: palette.bg,
+                          color: palette.text,
+                        }}
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+
+                      <input
+                        id="rsvp-guests"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={2}
+                        aria-label="Number of Guests"
+                        value={guestsText}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/\D/g, '');
+                          setGuestsText(raw);
+                          if (raw !== '') {
+                            setGuests(Math.min(20, Math.max(1, Number(raw))));
+                          }
+                        }}
+                        onBlur={() => {
+                          const clamped = Math.min(20, Math.max(1, Number(guestsText) || 1));
+                          setGuests(clamped);
+                          setGuestsText(String(clamped));
+                        }}
+                        className="w-12 min-h-[40px] bg-transparent text-center text-base font-medium tabular-nums outline-none"
+                        style={{ color: palette.text }}
+                      />
+
+                      <button
+                        type="button"
+                        aria-label="Increase number of guests"
+                        disabled={guests >= 20}
+                        onClick={() => {
+                          const next = Math.min(20, guests + 1);
+                          setGuests(next);
+                          setGuestsText(String(next));
+                        }}
+                        className="w-10 h-10 rounded-full flex items-center justify-center transition-opacity disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                        style={{
+                          backgroundColor: palette.bg,
+                          color: palette.text,
+                        }}
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

@@ -36,7 +36,7 @@ export const Cover: React.FC<CoverProps> = ({
   const [imgError, setImgError] = useState(false);
   const [isOpening, setIsOpening] = useState(false);
   const safeCoverUrl = sanitizeUrl(coverImage);
-  const resolvedSrc = (!imgError && safeCoverUrl) || '/assets/aistudio/Romantic_Sunset_Garden_Portrait_3530816c.png';
+  const resolvedSrc = (!imgError && safeCoverUrl) || '/assets/aistudio/Lakeside_Temple_Wedding_Portrait_8fb5dd92.png';
 
   const doorPetals = useMemo(() => {
     const count = isMobileViewport ? 14 : 22;

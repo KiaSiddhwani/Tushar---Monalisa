@@ -29,7 +29,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
     tagline: 'We are getting married',
     hashtag: '#TusharWedsMonalisa',
     heroImage: '/assets/aistudio/Warm_Embrace_in_an_Ornate_Courtyard_0daf3602.png',
-    coverImage: '/assets/aistudio/Romantic_Sunset_Garden_Portrait_3530816c.png',
+    coverImage: '/assets/aistudio/Lakeside_Temple_Wedding_Portrait_8fb5dd92.png',
     coverGreeting: 'invite_vid_ · Wedding Invitation',
   },
   wedding: {

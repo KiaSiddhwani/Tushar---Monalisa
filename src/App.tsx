@@ -42,7 +42,8 @@ function loadInitialData(): InvitationData {
     const upgradedCoverImage =
       !savedCoverImage ||
       savedCoverImage.includes('cover-front') ||
-      savedCoverImage.includes('Front_Background_41b52a37')
+      savedCoverImage.includes('Front_Background_41b52a37') ||
+      savedCoverImage.includes('Romantic_Sunset_Garden_Portrait_3530816c')
         ? DEFAULT_INVITATION_DATA.couple.coverImage
         : savedCoverImage;
     const savedCoverGreeting = parsed.couple?.coverGreeting;
