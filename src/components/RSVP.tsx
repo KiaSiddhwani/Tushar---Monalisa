@@ -170,6 +170,18 @@ export const RSVP: React.FC<RSVPProps> = ({
         throw new Error(`Server returned ${res.status}`);
       }
 
+      if (res.type !== 'opaque') {
+        const resData = (await res.json().catch(() => null)) as {
+          status?: string;
+          message?: string;
+        } | null;
+        if (resData?.status === 'error') {
+          setErrorMsg(resData.message || 'Could not save your RSVP to the Google Sheet.');
+          setStatus('error');
+          return;
+        }
+      }
+
       setStatus('success');
     } catch {
       try {

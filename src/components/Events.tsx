@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, useScroll } from 'motion/react';
 import {
-  CalendarPlus,
   Clock,
   Flame,
   Flower2,
@@ -15,8 +14,6 @@ import {
 import { ThemePalette, FontPair } from '../data/themes';
 import { EventIconName, EventsLayoutMode, WeddingEvent } from '../types/invitation';
 import {
-  buildGoogleCalendarUrl,
-  downloadEventIcs,
   fileToCompressedDataUrl,
   formatTime12h,
   getDateParts,
@@ -205,11 +202,7 @@ interface EventDetailsBlockProps {
   evt: WeddingEvent;
   palette: ThemePalette;
   fontPair: FontPair;
-  coupleLabel: string;
   mainVenueName: string;
-  mainVenueAddress: string;
-  openCalendarId: string | null;
-  setOpenCalendarId: React.Dispatch<React.SetStateAction<string | null>>;
   alignCenter?: boolean;
   slideFrom?: number;
 }
@@ -218,11 +211,7 @@ const EventDetailsBlock: React.FC<EventDetailsBlockProps> = ({
   evt,
   palette,
   fontPair,
-  coupleLabel,
   mainVenueName,
-  mainVenueAddress,
-  openCalendarId,
-  setOpenCalendarId,
   alignCenter = false,
   slideFrom = 0,
 }) => {
@@ -232,8 +221,6 @@ const EventDetailsBlock: React.FC<EventDetailsBlockProps> = ({
 
   const accent = evt.accentColor || palette.accent;
   const dateParts = getDateParts(evt.date);
-  const gcalUrl = buildGoogleCalendarUrl(evt, coupleLabel, mainVenueName, mainVenueAddress);
-  const isCalOpen = openCalendarId === evt.id;
   const hasDressCode = Boolean(evt.dressCode && evt.dressCode.trim());
   const skipAnim = isOff || !canReveal || prefersReducedMotion;
   const visible = skipAnim || isRevealed || isForced;
@@ -281,8 +268,7 @@ const EventDetailsBlock: React.FC<EventDetailsBlockProps> = ({
       >
         <Clock className="w-4 h-4" />
         <span>
-          {formatTime12h(evt.time)}
-          {evt.endTime ? ` – ${formatTime12h(evt.endTime)}` : ''}
+          {evt.time ? `${formatTime12h(evt.time)} onwards` : ''}
         </span>
       </motion.p>
 
@@ -337,62 +323,6 @@ const EventDetailsBlock: React.FC<EventDetailsBlockProps> = ({
         </motion.div>
       )}
 
-      <motion.div
-        initial={skipAnim || isForced ? false : { opacity: 0, y: 12 }}
-        animate={visible ? { opacity: 1, y: 0 } : undefined}
-        transition={{ duration: 0.5, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className={`flex flex-wrap items-center gap-3 relative ${
-          alignCenter ? 'justify-center' : 'justify-center md:justify-start'
-        }`}
-        style={forcedStyle}
-      >
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpenCalendarId(isCalOpen ? null : evt.id)}
-            className="min-h-[44px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-transform hover:scale-[1.02] cursor-pointer"
-            style={{
-              backgroundColor: `${accent}20`,
-              color: palette.isDark ? '#FFFDF7' : accent,
-            }}
-          >
-            <CalendarPlus className="w-4 h-4" />
-            <span>Add to Calendar</span>
-          </button>
-
-          {isCalOpen && (
-            <div
-              className="absolute left-0 bottom-12 z-30 w-52 rounded-2xl p-1.5 shadow-xl text-left"
-              style={{
-                backgroundColor: palette.surface,
-                border: `1px solid ${palette.border}`,
-              }}
-            >
-              <a
-                href={gcalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setOpenCalendarId(null)}
-                className="block w-full px-3.5 py-2.5 rounded-xl text-xs font-medium hover:opacity-80"
-                style={{ color: palette.text }}
-              >
-                Google Calendar
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  downloadEventIcs(evt, coupleLabel, mainVenueName, mainVenueAddress);
-                  setOpenCalendarId(null);
-                }}
-                className="block w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium hover:opacity-80 cursor-pointer"
-                style={{ color: palette.text }}
-              >
-                Download .ics (Apple / Outlook)
-              </button>
-            </div>
-          )}
-        </div>
-      </motion.div>
     </div>
   );
 };
@@ -402,12 +332,8 @@ interface EventSceneArticleProps {
   index: number;
   palette: ThemePalette;
   fontPair: FontPair;
-  coupleLabel: string;
   mainVenueName: string;
-  mainVenueAddress: string;
   previewMode: boolean;
-  openCalendarId: string | null;
-  setOpenCalendarId: React.Dispatch<React.SetStateAction<string | null>>;
   onUploadTrigger: (eventId: string) => void;
 }
 
@@ -416,12 +342,8 @@ const EventSceneArticle: React.FC<EventSceneArticleProps> = ({
   index,
   palette,
   fontPair,
-  coupleLabel,
   mainVenueName,
-  mainVenueAddress,
   previewMode,
-  openCalendarId,
-  setOpenCalendarId,
   onUploadTrigger,
 }) => {
   const articleRef = useRef<HTMLElement | null>(null);
@@ -493,11 +415,7 @@ const EventSceneArticle: React.FC<EventSceneArticleProps> = ({
             evt={evt}
             palette={palette}
             fontPair={fontPair}
-            coupleLabel={coupleLabel}
             mainVenueName={mainVenueName}
-            mainVenueAddress={mainVenueAddress}
-            openCalendarId={openCalendarId}
-            setOpenCalendarId={setOpenCalendarId}
             alignCenter={false}
             slideFrom={isEven ? 34 : -34}
           />
@@ -510,16 +428,13 @@ const EventSceneArticle: React.FC<EventSceneArticleProps> = ({
 export const Events: React.FC<EventsProps> = ({
   events,
   eventsLayout,
-  coupleLabel,
   mainVenueName,
-  mainVenueAddress,
   previewMode,
   onUpdateEventImage,
   palette,
   fontPair,
 }) => {
   const { canReveal, isOff } = useWeddingAnimation();
-  const [openCalendarId, setOpenCalendarId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const targetEventIdRef = useRef<string | null>(null);
   const scenesRef = useRef<HTMLDivElement | null>(null);
@@ -614,11 +529,7 @@ export const Events: React.FC<EventsProps> = ({
                     evt={evt}
                     palette={palette}
                     fontPair={fontPair}
-                    coupleLabel={coupleLabel}
                     mainVenueName={mainVenueName}
-                    mainVenueAddress={mainVenueAddress}
-                    openCalendarId={openCalendarId}
-                    setOpenCalendarId={setOpenCalendarId}
                     alignCenter
                     slideFrom={0}
                   />
@@ -661,12 +572,8 @@ export const Events: React.FC<EventsProps> = ({
               index={index}
               palette={palette}
               fontPair={fontPair}
-              coupleLabel={coupleLabel}
               mainVenueName={mainVenueName}
-              mainVenueAddress={mainVenueAddress}
               previewMode={previewMode}
-              openCalendarId={openCalendarId}
-              setOpenCalendarId={setOpenCalendarId}
               onUploadTrigger={handleUploadTrigger}
             />
           ))}

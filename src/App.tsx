@@ -11,8 +11,6 @@ import { Cover } from './components/Cover';
 import { EditPanel } from './components/EditPanel';
 import { Events } from './components/Events';
 import { Footer } from './components/Footer';
-import { Gallery } from './components/Gallery';
-import { Gifts } from './components/Gifts';
 import { Hero } from './components/Hero';
 import { KwikpicPhotos } from './components/KwikpicPhotos';
 import { MusicControllerHandle, MusicPlayer } from './components/MusicPlayer';
@@ -33,6 +31,11 @@ function loadInitialData(): InvitationData {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_INVITATION_DATA;
     const parsed = JSON.parse(raw) as Partial<InvitationData>;
+    const savedHeroImage = parsed.couple?.heroImage;
+    const upgradedHeroImage =
+      !savedHeroImage || savedHeroImage.includes('couple_hero_')
+        ? DEFAULT_INVITATION_DATA.couple.heroImage
+        : savedHeroImage;
     const savedCoverImage = parsed.couple?.coverImage;
     const upgradedCoverImage =
       !savedCoverImage || savedCoverImage.includes('cover-front')
@@ -47,6 +50,7 @@ function loadInitialData(): InvitationData {
       couple: {
         ...DEFAULT_INVITATION_DATA.couple,
         ...parsed.couple,
+        heroImage: upgradedHeroImage,
         coverImage: upgradedCoverImage,
         coverGreeting: upgradedCoverGreeting,
       },
@@ -54,17 +58,35 @@ function loadInitialData(): InvitationData {
       scratchCard: { ...DEFAULT_INVITATION_DATA.scratchCard, ...parsed.scratchCard },
       eventsLayout: parsed.eventsLayout || DEFAULT_INVITATION_DATA.eventsLayout,
       events: Array.isArray(parsed.events)
-        ? parsed.events.map((evt) =>
-            (evt.id === 'evt-haldi' || evt.id === 'evt-sangeet') && evt.date === '2027-01-20'
-              ? { ...evt, date: '2027-01-30' }
-              : evt
-          )
+        ? parsed.events.map((evt) => {
+            const defaultEvt = DEFAULT_INVITATION_DATA.events.find((d) => d.id === evt.id);
+            const savedEvtImg = evt.imageUrl || '';
+            const isLegacyDefaultImg =
+              !savedEvtImg ||
+              (savedEvtImg.includes('/assets/') &&
+                /(haldi|sangeet|barat|reception)/i.test(savedEvtImg) &&
+                !savedEvtImg.includes('/assets/aistudio/'));
+            return {
+              ...evt,
+              date:
+                (evt.id === 'evt-haldi' || evt.id === 'evt-sangeet') && evt.date === '2027-01-20'
+                  ? '2027-01-30'
+                  : evt.date,
+              imageUrl: isLegacyDefaultImg && defaultEvt ? defaultEvt.imageUrl : savedEvtImg,
+              imagePosition:
+                isLegacyDefaultImg && defaultEvt ? defaultEvt.imagePosition : evt.imagePosition,
+            };
+          })
         : DEFAULT_INVITATION_DATA.events,
       gallery: Array.isArray(parsed.gallery) ? parsed.gallery : DEFAULT_INVITATION_DATA.gallery,
       photos: { ...DEFAULT_INVITATION_DATA.photos, ...parsed.photos },
       gifts: { ...DEFAULT_INVITATION_DATA.gifts, ...parsed.gifts },
       music: { ...DEFAULT_INVITATION_DATA.music, ...parsed.music },
-      rsvp: { ...DEFAULT_INVITATION_DATA.rsvp, ...parsed.rsvp },
+      rsvp: {
+        ...DEFAULT_INVITATION_DATA.rsvp,
+        ...parsed.rsvp,
+        sheetUrl: parsed.rsvp?.sheetUrl || DEFAULT_INVITATION_DATA.rsvp.sheetUrl,
+      },
       theme: { ...DEFAULT_INVITATION_DATA.theme, ...parsed.theme },
       settings: { ...DEFAULT_INVITATION_DATA.settings, ...parsed.settings },
     };
@@ -353,16 +375,10 @@ export default function App() {
         {/* 5. Single Venue & Map */}
         <Venue wedding={data.wedding} palette={palette} fontPair={fontPair} />
 
-        {/* 6. Moments & Memories (Single-row equal tiles) */}
-        <Gallery images={data.gallery} palette={palette} fontPair={fontPair} />
-
-        {/* 7. Get Your Photos & Videos (Kwikpic) */}
+        {/* 6. Get Your Photos & Videos (Kwikpic) */}
         <KwikpicPhotos photos={data.photos} palette={palette} fontPair={fontPair} />
 
-        {/* 8. Gifts & Shagun */}
-        <Gifts gifts={data.gifts} palette={palette} fontPair={fontPair} />
-
-        {/* 9. RSVP Form */}
+        {/* 7. RSVP Form */}
         <RSVP
           rsvp={data.rsvp}
           events={data.events}

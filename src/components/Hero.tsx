@@ -84,7 +84,7 @@ export const Hero: React.FC<HeroProps> = ({
             alt={`${ordered.firstName} and ${ordered.secondName}`}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-center scale-105"
+            className="w-full h-full object-cover object-[50%_25%] scale-105"
           />
         ) : (
           <div
@@ -285,12 +285,6 @@ export const Hero: React.FC<HeroProps> = ({
                 </>
               )}
             </div>
-
-            {wedding.celebrationStartNote && (
-              <p className="mt-1.5 text-xs sm:text-sm tracking-wide text-amber-200/90">
-                {wedding.celebrationStartNote}
-              </p>
-            )}
 
             <Countdown
               targetDate={wedding.date}

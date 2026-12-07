@@ -1,8 +1,3 @@
-import heroCoupleImg from '../assets/images/couple_hero_1796114098051.jpg';
-import haldiImg from '../assets/images/haldi.jpg';
-import sangeetImg from '../assets/images/sangeet.jpg';
-import baratImg from '../assets/images/barat.jpg';
-import receptionImg from '../assets/images/reception.jpg';
 import galleryHaldiImg from '../assets/images/gallery_haldi_1796114099430.jpg';
 import galleryMehendiImg from '../assets/images/gallery_mehendi_1796114099108.jpg';
 import gallerySangeetImg from '../assets/images/gallery_sangeet_1796114100331.jpg';
@@ -33,7 +28,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
     brideParents: 'Mr. Sreenivasa Suntwal & Mrs. Lalitha Suntwal',
     tagline: 'We are getting married',
     hashtag: '#TusharWedsMonalisa',
-    heroImage: heroCoupleImg,
+    heroImage: '/assets/aistudio/Golden_Palace_Wedding_Embrace_132e7807.png',
     coverImage: '/assets/aistudio/Front_Background_41b52a37.png',
     coverGreeting: 'invite_vid_ · Wedding Invitation',
   },
@@ -69,7 +64,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
       dressCode: '',
       accentColor: '#F2B705',
       iconName: 'sun',
-      imageUrl: haldiImg,
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.48.41_PM_ea0acca2.jpeg',
       imagePosition: 'center',
     },
     {
@@ -83,8 +78,8 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
       dressCode: '',
       accentColor: '#C2185B',
       iconName: 'music',
-      imageUrl: sangeetImg,
-      imagePosition: 'center',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.48.41_PM__1__32b3467c.jpeg',
+      imagePosition: 'top',
     },
     {
       id: 'evt-baraat',
@@ -97,7 +92,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
       dressCode: '',
       accentColor: '#8B1E2D',
       iconName: 'flame',
-      imageUrl: baratImg,
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.48.41_PM__2__08ceb952.jpeg',
       imagePosition: 'top',
     },
     {
@@ -111,8 +106,8 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
       dressCode: '',
       accentColor: '#1F3A5F',
       iconName: 'sparkles',
-      imageUrl: receptionImg,
-      imagePosition: 'center',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.48.40_PM_aff8b8a1.jpeg',
+      imagePosition: 'top',
     },
   ],
   gallery: [
@@ -160,7 +155,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
   },
   rsvp: {
     appsScriptUrl: '',
-    sheetUrl: '',
+    sheetUrl: 'https://docs.google.com/spreadsheets/d/1l7XQwY2pKtOgtct0eTkDSsC9FGcnYvLT_iHrcb6IqvU/edit',
     deadlineDate: '2027-01-10',
     showEventCheckboxes: true,
     confirmationNote: 'Kindly confirm your presence so we can prepare a warm welcome for you.',
