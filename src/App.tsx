@@ -33,12 +33,16 @@ function loadInitialData(): InvitationData {
     const parsed = JSON.parse(raw) as Partial<InvitationData>;
     const savedHeroImage = parsed.couple?.heroImage;
     const upgradedHeroImage =
-      !savedHeroImage || savedHeroImage.includes('couple_hero_')
+      !savedHeroImage ||
+      savedHeroImage.includes('couple_hero_') ||
+      savedHeroImage.includes('Golden_Palace_Wedding_Embrace_132e7807')
         ? DEFAULT_INVITATION_DATA.couple.heroImage
         : savedHeroImage;
     const savedCoverImage = parsed.couple?.coverImage;
     const upgradedCoverImage =
-      !savedCoverImage || savedCoverImage.includes('cover-front')
+      !savedCoverImage ||
+      savedCoverImage.includes('cover-front') ||
+      savedCoverImage.includes('Front_Background_41b52a37')
         ? DEFAULT_INVITATION_DATA.couple.coverImage
         : savedCoverImage;
     const savedCoverGreeting = parsed.couple?.coverGreeting;
@@ -72,6 +76,11 @@ function loadInitialData(): InvitationData {
                 (evt.id === 'evt-haldi' || evt.id === 'evt-sangeet') && evt.date === '2027-01-20'
                   ? '2027-01-30'
                   : evt.date,
+              dressCode:
+                !evt.dressCode ||
+                (evt.id === 'evt-haldi' && evt.dressCode === 'All Shades of Pink')
+                  ? defaultEvt?.dressCode || ''
+                  : evt.dressCode,
               imageUrl: isLegacyDefaultImg && defaultEvt ? defaultEvt.imageUrl : savedEvtImg,
               imagePosition:
                 isLegacyDefaultImg && defaultEvt ? defaultEvt.imagePosition : evt.imagePosition,

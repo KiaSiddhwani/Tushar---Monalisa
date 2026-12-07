@@ -28,8 +28,8 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
     brideParents: 'Mr. Sreenivasa Suntwal & Mrs. Lalitha Suntwal',
     tagline: 'We are getting married',
     hashtag: '#TusharWedsMonalisa',
-    heroImage: '/assets/aistudio/Golden_Palace_Wedding_Embrace_132e7807.png',
-    coverImage: '/assets/aistudio/Front_Background_41b52a37.png',
+    heroImage: '/assets/aistudio/Warm_Embrace_in_an_Ornate_Courtyard_0daf3602.png',
+    coverImage: '/assets/aistudio/Romantic_Sunset_Garden_Portrait_3530816c.png',
     coverGreeting: 'invite_vid_ · Wedding Invitation',
   },
   wedding: {
@@ -61,7 +61,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
       endTime: '16:30',
       description:
         'An afternoon bathed in golden turmeric blessings, marigold showers, and joyful family warmth.',
-      dressCode: '',
+      dressCode: 'Any Shades of Pink',
       accentColor: '#F2B705',
       iconName: 'sun',
       imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.48.41_PM_ea0acca2.jpeg',
@@ -75,7 +75,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
       endTime: '23:00',
       description:
         'A vibrant evening of music, choreographed dances, and heartfelt celebration under the stars.',
-      dressCode: '',
+      dressCode: 'Dress Code - Glitter & Glam',
       accentColor: '#C2185B',
       iconName: 'music',
       imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.48.41_PM__1__32b3467c.jpeg',
@@ -89,7 +89,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
       endTime: '14:00',
       description:
         'The groom’s joyful wedding procession arriving to music, dhol, and sacred pheras.',
-      dressCode: '',
+      dressCode: 'Dress Theme: No Restrictions – Dress Your Way!',
       accentColor: '#8B1E2D',
       iconName: 'flame',
       imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.48.41_PM__2__08ceb952.jpeg',
@@ -103,7 +103,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
       endTime: '23:30',
       description:
         'An elegant evening of dining, blessings, and warm toasts to celebrate the newlyweds.',
-      dressCode: '',
+      dressCode: 'Dress Theme: No Restrictions – Dress Your Way!',
       accentColor: '#1F3A5F',
       iconName: 'sparkles',
       imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.48.40_PM_aff8b8a1.jpeg',

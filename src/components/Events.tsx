@@ -286,6 +286,32 @@ const EventDetailsBlock: React.FC<EventDetailsBlockProps> = ({
         </motion.p>
       )}
 
+      {hasDressCode && (
+        <motion.div
+          initial={skipAnim || isForced ? false : { opacity: 0, y: 12 }}
+          animate={visible ? { opacity: 1, y: 0 } : undefined}
+          transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className={`flex items-center gap-2 text-sm sm:text-base font-medium mb-4 ${
+            alignCenter ? 'justify-center' : 'justify-center md:justify-start'
+          }`}
+          style={{ color: palette.text, ...forcedStyle }}
+        >
+          <span
+            aria-hidden="true"
+            className="w-3.5 h-3.5 rounded-full inline-block shrink-0"
+            style={{
+              backgroundColor: /pink/i.test(evt.dressCode || '') ? '#E75480' : accent,
+              boxShadow: '0 0 0 2px rgba(255,255,255,0.65)',
+            }}
+          />
+          <span>
+            {/^dress\s+(code|theme)\b/i.test((evt.dressCode || '').trim())
+              ? evt.dressCode?.trim()
+              : `Dress Code: ${evt.dressCode}`}
+          </span>
+        </motion.div>
+      )}
+
       {mainVenueName && (
         <motion.p
           initial={skipAnim || isForced ? false : { opacity: 0, y: 12 }}
@@ -299,28 +325,6 @@ const EventDetailsBlock: React.FC<EventDetailsBlockProps> = ({
           <MapPin className="w-4 h-4 shrink-0" style={{ color: accent }} />
           <span>{mainVenueName}</span>
         </motion.p>
-      )}
-
-      {hasDressCode && (
-        <motion.div
-          initial={skipAnim || isForced ? false : { opacity: 0, y: 12 }}
-          animate={visible ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.5, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className={`inline-flex items-center gap-2 text-xs sm:text-sm mb-6 ${
-            alignCenter ? 'justify-center' : 'justify-center md:justify-start'
-          }`}
-          style={{ color: palette.text, ...forcedStyle }}
-        >
-          <span
-            aria-hidden="true"
-            className="w-3.5 h-3.5 rounded-full inline-block shrink-0"
-            style={{
-              backgroundColor: accent,
-              boxShadow: '0 0 0 2px rgba(255,255,255,0.65)',
-            }}
-          />
-          <span>Dress Code: {evt.dressCode}</span>
-        </motion.div>
       )}
 
     </div>
